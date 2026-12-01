@@ -4,6 +4,9 @@ on:
       - v0.*.*
       - v1.*.*
 
+permissions:
+  contents: read
+
 jobs:
   tests:
     name: Release smoke tests
