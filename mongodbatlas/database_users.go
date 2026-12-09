@@ -85,7 +85,7 @@ func (user *DatabaseUser) GetAuthDB() (name string) {
 	_, isIAM := awsIAMType[user.AWSIAMType]
 
 	// just USER is external
-	isLDAP := len(user.LDAPAuthType) > 0 && user.LDAPAuthType == "USER"
+	isLDAP := user.LDAPAuthType == "USER"
 
 	if isX509 || isIAM || isLDAP {
 		name = "$external"
