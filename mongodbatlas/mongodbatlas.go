@@ -550,8 +550,9 @@ func (r *ErrorResponse) Error() string {
 }
 
 // requestInfo returns the method, the URL and the status code of the request
-// that failed. The method and the URL are empty, and the status code is zero,
-// when the response, the request or the request URL is not set.
+// that failed. The method and the URL are empty when the response, the request
+// or the request URL is not set. The status code is zero only when the
+// response is not set.
 func (r *ErrorResponse) requestInfo() (method, requestURL string, statusCode int) {
 	if r.Response == nil {
 		return "", "", 0
