@@ -540,9 +540,37 @@ type ErrorResponse struct {
 	Detail string `json:"detail,omitempty"`
 }
 
+// Error returns a description of the error and of the request that caused it.
+// The response, the request and the request URL are optional, so a caller can
+// build an ErrorResponse without them.
 func (r *ErrorResponse) Error() string {
+	method, requestURL, statusCode := r.requestInfo()
 	return fmt.Sprintf("%v %v: %d (request %q) %v",
-		r.Response.Request.Method, r.Response.Request.URL, r.Response.StatusCode, r.ErrorCode, r.Detail)
+		method, requestURL, statusCode, r.ErrorCode, r.Detail)
+}
+
+// requestInfo returns the method, the URL and the status code of the request
+// that failed. The method and the URL are empty when the response, the request
+// or the request URL is not set. The status code is zero only when the
+// response is not set.
+func (r *ErrorResponse) requestInfo() (method, requestURL string, statusCode int) {
+	if r.Response == nil {
+		return "", "", 0
+	}
+
+	statusCode = r.Response.StatusCode
+
+	if r.Response.Request == nil {
+		return "", "", statusCode
+	}
+
+	method = r.Response.Request.Method
+
+	if r.Response.Request.URL != nil {
+		requestURL = r.Response.Request.URL.String()
+	}
+
+	return method, requestURL, statusCode
 }
 
 func (r *ErrorResponse) Is(target error) bool {

@@ -502,10 +502,38 @@ func TestCheckResponse_noBody(t *testing.T) {
 }
 
 func TestErrorResponse_Error(t *testing.T) {
-	res := &http.Response{Request: &http.Request{}}
-	err := ErrorResponse{Reason: "m", Response: res}
-	if err.Error() == "" {
-		t.Errorf("Expected non-empty ErrorResponse.Error()")
+	tests := []struct {
+		name     string
+		response *http.Response
+		expected string
+	}{
+		{
+			name:     "request without a URL",
+			response: &http.Response{Request: &http.Request{}},
+			expected: ` : 0 (request "") `,
+		},
+		{
+			name: "request with a URL",
+			response: &http.Response{
+				Request:    &http.Request{Method: http.MethodGet, URL: &url.URL{Path: "/api/atlas/v1.0/groups/1"}},
+				StatusCode: http.StatusNotFound,
+			},
+			expected: `GET /api/atlas/v1.0/groups/1: 404 (request "") `,
+		},
+		{
+			name:     "without a response",
+			response: nil,
+			expected: ` : 0 (request "") `,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := ErrorResponse{Reason: "m", Response: tt.response}
+			if got := err.Error(); got != tt.expected {
+				t.Errorf("ErrorResponse.Error() = %q, expected %q", got, tt.expected)
+			}
+		})
 	}
 }
 
