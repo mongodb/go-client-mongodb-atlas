@@ -222,7 +222,9 @@ func TestProjectIPAccessListServiceOp_Get_ByCIDR(t *testing.T) {
 
 	cidr := "0.0.0.0/32"
 
-	mux.HandleFunc(fmt.Sprintf("/api/atlas/v1.0/groups/1/accessList/%s", cidr), func(w http.ResponseWriter, r *http.Request) {
+	// The CIDR holds a slash, so the client escapes it into a single path
+	// segment. The wildcard matches that segment.
+	mux.HandleFunc("/api/atlas/v1.0/groups/1/accessList/{cidr...}", func(w http.ResponseWriter, r *http.Request) {
 		testMethod(t, r, http.MethodGet)
 		fmt.Fprintf(w, `{"cidrBlock":"%s"}`, cidr)
 	})

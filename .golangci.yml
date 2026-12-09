@@ -1,4 +1,14 @@
 linters-settings:
+  depguard:
+    rules:
+      main:
+        files:
+          - $all
+        allow:
+          - $gostd
+          - github.com/go-test/deep
+          - github.com/google/go-querystring/query
+          - go.mongodb.org/atlas
   gocritic:
     enabled-tags:
       - diagnostic
@@ -11,9 +21,8 @@ linters-settings:
   gocyclo:
     min-complexity: 15
   govet:
-    check-shadowing: true
-  maligned:
-    suggest-new: true
+    enable:
+      - shadow
   revive:
     # see https://github.com/mgechev/revive#available-rules for details.
     ignore-generated-header: true
@@ -31,7 +40,8 @@ linters-settings:
       - name: indent-error-flow
       - name: if-return
       - name: increment-decrement
-      - name: var-naming
+      # Public API field names are kept stable, so the initialism check is off.
+      # - name: var-naming
       - name: var-declaration
       - name: package-comments
       - name: range
@@ -43,7 +53,8 @@ linters-settings:
       - name: empty-block
       - name: superfluous-else
       - name: struct-tag
-      - name: unused-parameter
+      # HTTP test handlers keep the standard (w http.ResponseWriter, r *http.Request) signature.
+      # - name: unused-parameter
       - name: unused-receiver
       - name: unreachable-code
       - name: redefines-builtin-id
@@ -66,7 +77,7 @@ linters:
     - errcheck # Errcheck is a program for checking for unchecked errors in go programs. These unchecked errors can be critical bugs in some cases [fast: false, auto-fix: false]
     - errorlint # errorlint is a linter for that can be used to find code that will cause problems with the error wrapping scheme introduced in Go 1.13. [fast: false, auto-fix: false]
     - exhaustive # check exhaustiveness of enum switch statements [fast: false, auto-fix: false]
-    - exportloopref # checks for pointers to enclosing loop variables [fast: false, auto-fix: false]
+    - copyloopvar # detects places where loop variables are copied [fast: true, auto-fix: false]
     - gochecknoinits # Checks that no init functions are present in Go code [fast: true, auto-fix: false]
     - gocritic # Provides many diagnostics that check for bugs, performance and style issues. [fast: false, auto-fix: false]
     - gocyclo # Computes and checks the cyclomatic complexity of functions [fast: true, auto-fix: false]
@@ -86,7 +97,6 @@ linters:
     - staticcheck  # Staticcheck is a go vet on steroids, applying a ton of static analysis checks [fast: false, auto-fix: false]
     - stylecheck # Stylecheck is a replacement for golint [fast: false, auto-fix: false]
     - thelper # thelper detects golang test helpers without t.Helper() call and checks the consistency of test helpers [fast: false, auto-fix: false]
-    - typecheck # Like the front-end of a Go compiler, parses and type-checks Go code [fast: false, auto-fix: false]
     - unconvert # Remove unnecessary type conversions [fast: false, auto-fix: false]
     - unparam # Reports unused function parameters [fast: false, auto-fix: false]
     - unused # Checks Go code for unused constants, variables, functions and types [fast: false, auto-fix: false]
