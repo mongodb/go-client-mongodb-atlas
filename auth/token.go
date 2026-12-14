@@ -29,6 +29,13 @@ type Token struct {
 	Expiry       time.Time
 }
 
+// setExpiry anchors the relative expires_in to the time the token was received.
+func (t *Token) setExpiry() {
+	if t != nil && t.ExpiresIn > 0 {
+		t.Expiry = time.Now().Add(time.Duration(t.ExpiresIn) * time.Second)
+	}
+}
+
 func (t *Token) SetAuthHeader(r *http.Request) {
 	r.Header.Set("Authorization", "Bearer "+t.AccessToken)
 }

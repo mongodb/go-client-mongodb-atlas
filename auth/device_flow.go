@@ -78,6 +78,7 @@ func (c *Config) GetToken(ctx context.Context, deviceCode string) (*Token, *atla
 	if err2 != nil {
 		return nil, resp, err2
 	}
+	t.setExpiry()
 	return t, resp, err2
 }
 
@@ -134,6 +135,7 @@ func (c *Config) RefreshToken(ctx context.Context, token string) (*Token, *atlas
 	if err2 != nil {
 		return nil, resp, err2
 	}
+	t.setExpiry()
 	return t, resp, err2
 }
 
