@@ -1,6 +1,6 @@
 SOURCE_FILES?=./...
 PKG_NAME=mongodbatlas
-GOLANGCI_VERSION=v1.64.8
+GOLANGCI_VERSION=v2.16.0
 COVERAGE=coverage.out
 
 export GO111MODULE := on
