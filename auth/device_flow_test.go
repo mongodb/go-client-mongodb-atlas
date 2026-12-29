@@ -18,6 +18,7 @@ import (
 	"fmt"
 	"net/http"
 	"testing"
+	"time"
 
 	"github.com/go-test/deep"
 	atlas "go.mongodb.org/atlas/mongodbatlas"
@@ -76,7 +77,9 @@ func TestConfig_GetToken(t *testing.T) {
 		ExpiresIn:  600,
 		Interval:   10,
 	}
+	before := time.Now()
 	results, _, err := config.GetToken(ctx, code.DeviceCode)
+	after := time.Now()
 	if err != nil {
 		t.Fatalf("GetToken returned error: %v", err)
 	}
@@ -90,6 +93,8 @@ func TestConfig_GetToken(t *testing.T) {
 		ExpiresIn:    3600,
 	}
 
+	assertExpiryWithin(t, results, before, after, time.Hour)
+	results.Expiry = time.Time{}
 	if diff := deep.Equal(results, expected); diff != nil {
 		t.Error(diff)
 	}
@@ -111,7 +116,9 @@ func TestConfig_RefreshToken(t *testing.T) {
 		}`)
 	})
 
+	before := time.Now()
 	results, _, err := config.RefreshToken(ctx, "secret2")
+	after := time.Now()
 	if err != nil {
 		t.Fatalf("RefreshToken returned error: %v", err)
 	}
@@ -125,6 +132,8 @@ func TestConfig_RefreshToken(t *testing.T) {
 		ExpiresIn:    3600,
 	}
 
+	assertExpiryWithin(t, results, before, after, time.Hour)
+	results.Expiry = time.Time{}
 	if diff := deep.Equal(results, expected); diff != nil {
 		t.Error(diff)
 	}
@@ -150,7 +159,9 @@ func TestConfig_PollToken(t *testing.T) {
 		ExpiresIn:  600,
 		Interval:   10,
 	}
+	before := time.Now()
 	results, _, err := config.PollToken(ctx, code)
+	after := time.Now()
 	if err != nil {
 		t.Fatalf("PollToken returned error: %v", err)
 	}
@@ -164,8 +175,35 @@ func TestConfig_PollToken(t *testing.T) {
 		ExpiresIn:    3600,
 	}
 
+	assertExpiryWithin(t, results, before, after, time.Hour)
+	results.Expiry = time.Time{}
 	if diff := deep.Equal(results, expected); diff != nil {
 		t.Error(diff)
+	}
+}
+
+func TestConfig_RefreshToken_noExpiresIn(t *testing.T) {
+	config, mux, teardown := setup()
+	defer teardown()
+
+	mux.HandleFunc("/api/private/unauth/account/device/token", func(w http.ResponseWriter, r *http.Request) {
+		testMethod(t, r)
+		_, _ = fmt.Fprint(w, `{"access_token": "secret1", "refresh_token": "secret2", "token_type": "Bearer"}`)
+	})
+
+	results, _, err := config.RefreshToken(ctx, "secret2")
+	if err != nil {
+		t.Fatalf("RefreshToken returned error: %v", err)
+	}
+	if !results.Expiry.IsZero() {
+		t.Errorf("Expiry = %v, want zero when expires_in is absent", results.Expiry)
+	}
+}
+
+func assertExpiryWithin(t *testing.T, token *Token, before, after time.Time, lifetime time.Duration) {
+	t.Helper()
+	if token.Expiry.Before(before.Add(lifetime)) || token.Expiry.After(after.Add(lifetime)) {
+		t.Errorf("Expiry = %v, want between %v and %v", token.Expiry, before.Add(lifetime), after.Add(lifetime))
 	}
 }
 
